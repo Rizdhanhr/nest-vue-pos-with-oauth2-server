@@ -1,25 +1,17 @@
-import {
-  Controller,
-  Get,
-  HttpCode,
-  Injectable,
-  Logger,
-  Param,
-  Req,
-} from '@nestjs/common';
-import { Request } from 'express';
+import { Controller, Get, HttpCode } from '@nestjs/common';
+import { ProductService } from './product.service';
 
 @Controller('api/product')
 export class ProductController {
-  @Get(':id')
-  findAll(@Req() req: Request, @Param() params: { id: number }) {
+  constructor(private readonly productService: ProductService) {}
+
+  @Get()
+  @HttpCode(200)
+  findAll() {
     return {
       success: true,
-      message: 'Data Fetched',
-      data: [
-        { id: 1, name: 'Coffee' },
-        { id: 2, name: 'Americano' },
-      ],
+      message: 'Products fetched successfully',
+      data: [],
     };
   }
 }

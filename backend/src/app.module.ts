@@ -1,16 +1,12 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { ProductModule } from './modules/product/product.module';
-import { DashboardModule } from './modules/dashboard/dashboard.module';
-import { CategoryModule } from './modules/category/category.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
-
+import { AuthModule } from './modules/auth/auth.module';
+import { ProductModule } from './modules/product/product.module';
+import { LoggerModule } from './common/logger/logger/logger.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    ProductModule,
-    DashboardModule,
-    CategoryModule,
     TypeOrmModule.forRoot({
       type: 'postgres',
       host: process.env.DB_HOST,
@@ -19,8 +15,11 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       password: process.env.DB_PASSWORD,
       database: process.env.DB_NAME,
       autoLoadEntities: true,
-      synchronize: false, // Note: set to false in production
+      synchronize: false, // Not  e:  set to false in production
     }),
+    AuthModule,
+    ProductModule,
+    LoggerModule,
   ],
   controllers: [],
   providers: [],

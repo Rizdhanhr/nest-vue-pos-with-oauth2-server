@@ -1,61 +1,57 @@
-import { Body, Controller, Delete, HttpCode, Param, Put } from '@nestjs/common';
-import { Get, Post } from '@nestjs/common';
-import { DataSource } from 'typeorm';
-
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  ParseIntPipe,
+  Post,
+  Put,
+} from '@nestjs/common';
+import { CategoryService } from './category.service';
+import CreateCategoryDto from './dto/category-create.dto';
+import { WINSTON_MODULE_PROVIDER } from 'nest-winston';
+import { Logger } from 'winston';
 @Controller('api/category')
 export class CategoryController {
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly categoryService: CategoryService,
+    @Inject(WINSTON_MODULE_PROVIDER) private readonly logger: Logger,
+  ) {}
 
   @Get()
-  async findAll(): Promise<any> {
-    const category = await this.dataSource.query(
-      'SELECT * FROM category ORDER BY created_at DESC',
-    );
-    return {
-      success: true,
-      message: 'Data Fetched',
-      data: category,
-    };
+  @HttpCode(200)
+  findAll() {
+    this.logger.info('Fetching all categories');
+    return this.categoryService.findAll();
   }
 
   @Post()
   @HttpCode(201)
-  create(@Body() body: any) {
-    const { name } = body;
-    return {
-      success: true,
-      message: 'Data Created',
-      data: { id: 3, name: name },
-    };
+  create(@Body() body: CreateCategoryDto) {
+    return this.categoryService.create(body);
   }
 
   @Get(':id')
   @HttpCode(200)
-  findOne(@Param('id') id: number) {
-    return {
-      success: true,
-      message: 'Data Fetched',
-      data: { id: id, name: 'Beverages' },
-    };
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.categoryService.findOne(id);
   }
 
   @Put(':id')
   @HttpCode(200)
-  update(@Param('id') id: number, @Body() body: any) {
-    const { name } = body;
-    return {
-      success: true,
-      message: 'Data Updated',
-      data: { id: id, name: name },
-    };
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: CreateCategoryDto,
+  ) {
+    return this.categoryService.update(id, body);
   }
 
   @Delete(':id')
   @HttpCode(200)
-  remove(@Param('id') id: number) {
-    return {
-      success: true,
-      message: 'Data Removed',
-    };
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.categoryService.remove(id);
   }
 }
